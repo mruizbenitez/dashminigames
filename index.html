@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dash • Tarjeta Interactiva Fin de Año 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="btn-home-logo" type="button" aria-label="Volver al inicio">
+        <span class="brand-mark">D</span>
+        <span class="brand-text">
+          <strong id="brand-name">Dash</strong>
+          <small>Edición 2026</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <div class="player-pill" id="player-pill">
+          <span class="dot"></span>
+          <span id="player-pill-text">Elegí tu nombre</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-back-hub" type="button" hidden>
+          ← Menú
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PANTALLA INICIAL (HUB) -->
+    <section id="view-hub" class="view active">
+      <div class="hero">
+        <span class="badge">✨ Tarjeta Interactiva • Fin de Año</span>
+        <h1 id="hub-title">Desbloqueá tu número secreto de Dash</h1>
+        <p id="hub-subtitle" class="hero-subtitle"></p>
+
+        <!-- Selector rápido si entran sin ?p= en el link -->
+        <div id="player-selector-card" class="player-selector" hidden>
+          <label for="player-select">¿Quién está jugando?</label>
+          <select id="player-select">
+            <option value="">Seleccioná tu nombre...</option>
+          </select>
+          <small>Cada persona tiene un número único para el código final.</small>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Tu progreso</span>
+            <strong id="progress-label">0 / 3 juegos completados</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta del dígito desbloqueado (se revela al completar los 3 juegos) -->
+      <div id="secret-digit-banner" class="digit-banner locked">
+        <div class="digit-box" id="digit-box">?</div>
+        <div class="digit-info">
+          <h2 id="digit-title">Tu número secreto está bloqueado</h2>
+          <p id="digit-desc">Completá Wordle, Connections y Strands para revelarlo y compartirlo con el equipo.</p>
+          <button id="btn-copy-digit" class="btn btn-secondary btn-sm" type="button" hidden>
+            Copiar mi resultado
+          </button>
+        </div>
+      </div>
+
+      <!-- Grilla de los 3 juegos -->
+      <div class="games-grid">
+        <article class="game-card" data-game="wordle">
+          <div class="game-card-top">
+            <div class="game-icon icon-wordle">W</div>
+            <span class="status-chip" id="status-wordle">Pendiente</span>
+          </div>
+          <h3>Wordle Dash</h3>
+          <p id="desc-wordle">Adiviná la palabra de 5 letras relacionada con nuestro año.</p>
+          <button class="btn btn-primary btn-block" data-open-game="wordle" type="button">
+            Jugar Wordle
+          </button>
+        </article>
+
+        <article class="game-card" data-game="connections">
+          <div class="game-card-top">
+            <div class="game-icon icon-connections">C</div>
+            <span class="status-chip" id="status-connections">Pendiente</span>
+          </div>
+          <h3>Connections</h3>
+          <p id="desc-connections">Agrupá las 16 palabras en 4 categorías de 4.</p>
+          <button class="btn btn-primary btn-block" data-open-game="connections" type="button">
+            Jugar Connections
+          </button>
+        </article>
+
+        <article class="game-card" data-game="strands">
+          <div class="game-card-top">
+            <div class="game-icon icon-strands">S</div>
+            <span class="status-chip" id="status-strands">Pendiente</span>
+          </div>
+          <h3>Strands</h3>
+          <p id="desc-strands">Encontrá las palabras escondidas que describen al equipo.</p>
+          <button class="btn btn-primary btn-block" data-open-game="strands" type="button">
+            Jugar Strands
+          </button>
+        </article>
+      </div>
+
+      <!-- Bóveda del Código Final -->
+      <section class="vault-card">
+        <div class="vault-header">
+          <span class="vault-icon">🔐</span>
+          <div>
+            <h2>Bóveda del Premio Final</h2>
+            <p id="vault-hint">Ordená los números según quién se sumó al equipo primero.</p>
+          </div>
+        </div>
+        <form id="vault-form" class="vault-form">
+          <input
+            type="text"
+            id="vault-input"
+            class="vault-input"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Ingresá el código completo"
+          />
+          <button type="submit" class="btn btn-accent">Desbloquear premio</button>
+        </form>
+        <p id="vault-feedback" class="vault-feedback" aria-live="polite"></p>
+
+        <div id="prize-reveal" class="prize-reveal" hidden>
+          <h3 id="prize-title"></h3>
+          <p id="prize-message"></p>
+          <div class="coupon-box">
+            <span>Código de premio:</span>
+            <strong id="prize-coupon"></strong>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- JUEGO 1: WORDLE -->
+    <section id="view-wordle" class="view">
+      <div class="game-header">
+        <h2>Wordle Dash</h2>
+        <p id="wordle-subtitle">Adiviná la palabra de 5 letras en 6 intentos.</p>
+      </div>
+
+      <div id="wordle-message" class="toast-inline" aria-live="polite"></div>
+      <div id="wordle-board" class="wordle-board" role="grid" aria-label="Tablero de Wordle"></div>
+      <div id="wordle-keyboard" class="keyboard" aria-label="Teclado en pantalla"></div>
+    </section>
+
+    <!-- JUEGO 2: CONNECTIONS -->
+    <section id="view-connections" class="view">
+      <div class="game-header">
+        <h2>Connections</h2>
+        <p>Formá 4 grupos de 4 palabras que tengan algo en común.</p>
+      </div>
+
+      <div id="connections-message" class="toast-inline" aria-live="polite"></div>
+      <div id="connections-solved" class="connections-solved"></div>
+      <div id="connections-grid" class="connections-grid"></div>
+
+      <div class="mistakes-row">
+        <span>Errores restantes:</span>
+        <div id="mistakes-dots" class="mistakes-dots"></div>
+      </div>
+
+      <div class="game-actions">
+        <button id="btn-conn-shuffle" class="btn btn-secondary" type="button">Mezclar</button>
+        <button id="btn-conn-deselect" class="btn btn-secondary" type="button">Limpiar selección</button>
+        <button id="btn-conn-submit" class="btn btn-primary" type="button" disabled>Enviar grupo</button>
+      </div>
+    </section>
+
+    <!-- JUEGO 3: STRANDS -->
+    <section id="view-strands" class="view">
+      <div class="game-header">
+        <span class="badge badge-light" id="strands-theme">Tema: Espíritu Dash 2026</span>
+        <h2>Strands</h2>
+        <p id="strands-hint">Tocá las letras adyacentes en orden para formar palabras.</p>
+      </div>
+
+      <div class="strands-layout">
+        <div>
+          <div class="strands-current" id="strands-current">Seleccioná letras...</div>
+          <div id="strands-message" class="toast-inline" aria-live="polite"></div>
+          <div id="strands-grid" class="strands-grid" role="grid" aria-label="Grilla de Strands"></div>
+          <div class="game-actions">
+            <button id="btn-strands-clear" class="btn btn-secondary" type="button">Borrar</button>
+            <button id="btn-strands-submit" class="btn btn-primary" type="button">Verificar palabra</button>
+          </div>
+        </div>
+
+        <aside class="strands-sidebar">
+          <h3>Palabras encontradas (<span id="strands-count">0</span>/<span id="strands-total">5</span>)</h3>
+          <ul id="strands-list" class="strands-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Hecho con 💙 para el equipo <strong>Dash</strong> • Fin de Año 2026</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
