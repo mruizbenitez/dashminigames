@@ -35,19 +35,30 @@ window.DASH_CONFIG = {
       "¿FIFO en Dash?",
       "Del primer commit al último."
     ],
-    title: "🎁 ¡Ganaron una Gift Card de Amazon de $150 USD!",
+    title: "🎁 ¡Disfrutá tu Gift Card de Amazon de $150 USD!",
     message: "¡Gracias por tu trabajo este año! Fue un gran año para Dash. Les deseamos lo mejor para estas fiestas y el año que viene. ¡Vamos por más! Sigamos consolidando esta buena dinámica de equipo.",
+    jarriExtra: "Te esperamos por Buenos Aires en 2027 ;)",
     couponCode: "AMAZON $150 USD",
     leandroTitle: "🎄 ¡Felices fiestas, Lean!",
-    leandroMessage: "¡Gracias por sumarte al equipo, Lean! Espero que disfrutes tus próximas vacaciones y tu aguinaldo también. ¡Felices fiestas y feliz año, por un 2027 lleno de éxitos!"
+    leandroMessage: "¡Lean! Llegaste hace unos meses y en ese tiempo encontraste más bugs que algunos usuarios en un año. 😄 Gracias por esa mirada crítica que hace mejor a la app y contribuye al equipo. Estamos felices de que te hayas sumado. Descansá, disfrutá el aguinaldo y volvé con las mismas ganas de siempre. ¡Feliz 2027!"
   },
 
   // 1. WORDLE (5 letras, en mayúsculas, sin tildes)
   wordle: {
     title: "Wordle Dash",
     description: "Adiviná la palabra en menos de seis intentos.",
-    solution: "METAS",
-    maxAttempts: 6
+    solution: "DASHY",
+    maxAttempts: 6,
+    words: [
+      { word: "ASADO", hint: "de un domingo en argentina.", only: ["stiven", "jarrison", "jesus"] },
+      { word: "TANGO", hint: "Se baila de a dos, y una persona del equipo sabe." },
+      { word: "PISTA", hint: "Cuando \"Cae el sol\" alguien fue a la ...", only: ["manu", "juan", "jarrison"] },
+      { word: "LISTO", hint: "Alguien empieza su daily así", exclude: ["stiven"] },
+      { word: "DASHY", hint: "el que nació este año" },
+      { word: "DAILY", hint: "casi nunca está puntual" },
+      { word: "PARCE", hint: "Así se dice en Medellín", exclude: ["stiven", "jesus", "jarrison"] },
+      { word: "COPAS", hint: "El Azul y oro juntó muchas", exclude: ["juan"] }
+    ]
   },
 
   // 2. CONNECTIONS (4 grupos de 4 palabras)

@@ -137,6 +137,7 @@
       if (!select.value || state.playerId) return;
       state.playerId = select.value;
       lockPlayerSelect();
+      pickWordleForPlayer();
       renderHub();
     });
 
@@ -160,7 +161,6 @@
     // Cerrar modal de premio
     const closeModal = () => ($("#prize-modal").hidden = true);
     $("#btn-close-modal").addEventListener("click", closeModal);
-    $("#btn-modal-ok").addEventListener("click", closeModal);
     $("#prize-modal").addEventListener("click", (e) => {
       if (e.target.id === "prize-modal") closeModal();
     });
@@ -198,11 +198,17 @@
   function renderPrize() {
     if (!state.prizeUnlocked) return;
     const isLean = state.playerId === "leandro";
+    const isJarri = state.playerId === "jarrison";
 
     $("#modal-giftcard").hidden = isLean;
     $("#modal-tree-celebration").hidden = !isLean;
     $("#modal-prize-title").textContent = isLean ? CFG.prize.leandroTitle : CFG.prize.title;
-    $("#modal-prize-message").textContent = isLean ? CFG.prize.leandroMessage : CFG.prize.message;
+
+    let msg = isLean ? CFG.prize.leandroMessage : CFG.prize.message;
+    if (isJarri && CFG.prize.jarriExtra) {
+      msg = `${msg} ${CFG.prize.jarriExtra}`;
+    }
+    $("#modal-prize-message").textContent = msg;
     $("#prize-modal").hidden = false;
   }
 
@@ -252,12 +258,48 @@
   // ----- JUEGO 1: WORDLE -----
   const wordleState = {
     solution: CFG.wordle.solution.toUpperCase(),
+    hint: "",
     maxAttempts: CFG.wordle.maxAttempts,
     guesses: [],
     current: "",
     done: false,
     keyColors: {}
   };
+
+  function pickWordleForPlayer() {
+    const bank = Array.isArray(CFG.wordle.words) ? CFG.wordle.words : [];
+    const pid = state.playerId ? state.playerId.toLowerCase() : null;
+
+    const eligible = bank.filter((entry) => {
+      if (entry.only && entry.only.length > 0) {
+        return pid && entry.only.includes(pid);
+      }
+      if (entry.exclude && entry.exclude.length > 0) {
+        return !pid || !entry.exclude.includes(pid);
+      }
+      return true;
+    });
+
+    const pool = eligible.length > 0 ? eligible : bank;
+    if (pool.length === 0) return;
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    wordleState.solution = chosen.word.toUpperCase();
+    wordleState.hint = chosen.hint || "";
+    wordleState.guesses = [];
+    wordleState.current = "";
+    wordleState.done = false;
+    wordleState.keyColors = {};
+
+    const hintPill = $("#wordle-hint-pill");
+    if (hintPill) {
+      hintPill.textContent = wordleState.hint ? `Pista: ${wordleState.hint}` : "";
+      hintPill.hidden = !wordleState.hint;
+    }
+
+    renderWordleBoard();
+    renderWordleKeyboard();
+  }
 
   const KB_ROWS = [
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -266,8 +308,7 @@
   ];
 
   function initWordle() {
-    renderWordleBoard();
-    renderWordleKeyboard();
+    pickWordleForPlayer();
 
     window.addEventListener("keydown", (e) => {
       if (activeView !== "wordle" || wordleState.done) return;
