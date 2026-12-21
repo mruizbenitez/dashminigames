@@ -15,22 +15,23 @@ window.DASH_CONFIG = {
   editionTitle: "¡Felices fiestas!",
   subtitle: "Resolvé los 3 juegos para desbloquear tu número secreto y entre todos abrir el premio.",
 
-  // Orden del código final: de izquierda a derecha según "order" (1 = quien se sumó primero)
+  // Orden exacto de ingreso: manuel, jarri, juan, jesus, daher, leandro, stiven
+  // Código final de desbloqueo: 4826195
   team: [
     { id: "manu", name: "Manu", order: 1, digit: "4" },
-    { id: "juan", name: "Juan", order: 2, digit: "8" },
-    { id: "stiven", name: "Stiven", order: 3, digit: "2" },
-    { id: "jarrison", name: "Jarrison", order: 4, digit: "6" },
-    { id: "jesus", name: "Jesús", order: 5, digit: "1" },
-    { id: "daher", name: "Daher", order: 6, digit: "9" },
-    { id: "leandro", name: "Leandro", order: 7, digit: "5" }
+    { id: "jarrison", name: "Jarri", order: 2, digit: "8" },
+    { id: "juan", name: "Juan", order: 3, digit: "2" },
+    { id: "jesus", name: "Jesús", order: 4, digit: "6" },
+    { id: "daher", name: "Daher", order: 5, digit: "1" },
+    { id: "leandro", name: "Leandro", order: 6, digit: "9" },
+    { id: "stiven", name: "Stiven", order: 7, digit: "5" }
   ],
 
   // Premio final cuando ingresan todos los dígitos en orden
   prize: {
-    hint: "Ordená los números según quién se sumó al equipo primero.",
-    title: "🎉 ¡Código correcto! ¡Feliz Fin de Año, equipo Dash!",
-    message: "¡Desbloquearon el premio! Brindemos por todo lo que logramos este año juntos. Revisen el grupo de Dash para coordinar la sorpresa.",
+    hint: "No gana el que habla más fuerte ni el que llega primero a la daily… mirá el calendario. Quien encendió primero su energía en este equipo abre la fila, y el último en sumarse la cierra.",
+    title: "🎉 ¡Código correcto! ¡Felices fiestas, equipo!",
+    message: "¡Desbloquearon el premio! Brindemos por todo lo que logramos este año juntos. Revisen el grupo para coordinar la sorpresa.",
     couponCode: "DASH-2026-WIN"
   },
 

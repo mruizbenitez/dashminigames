@@ -3,27 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dash • Tarjeta Interactiva Fin de Año 2026</title>
+  <title>¡Felices fiestas! • Dash</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="snowflakes" aria-hidden="true">
+    <span>❄</span><span>✦</span><span>❄</span><span>•</span><span>❄</span>
+    <span>✦</span><span>•</span><span>❄</span><span>✦</span><span>❄</span>
+  </div>
 
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" id="btn-home-logo" type="button" aria-label="Volver al inicio">
-        <span class="brand-mark">D</span>
-        <span class="brand-text">
-          <strong id="brand-name">Dash</strong>
-          <small>Edición 2026</small>
-        </span>
+      <button class="brand-logo-btn" id="btn-home-logo" type="button" aria-label="Volver al inicio">
+        <img src="dash-logo.png" alt="Dash Energy" class="dash-logo" />
       </button>
 
       <div class="topbar-actions">
-        <button class="btn btn-ghost btn-sm" id="btn-back-hub" type="button" hidden>
+        <div class="player-picker" id="player-selector-card">
+          <label for="player-select">Jugador:</label>
+          <select id="player-select">
+            <option value="">Elegí tu nombre...</option>
+          </select>
+        </div>
+        <button class="btn-back" id="btn-back-hub" type="button" hidden>
           ← Menú
         </button>
       </div>
@@ -33,122 +39,106 @@
   <main class="container">
     <!-- PANTALLA INICIAL (HUB) -->
     <section id="view-hub" class="view active">
-      <div class="hub-top">
-        <div class="hero">
-          <div class="hero-main">
-            <h1 id="hub-title">¡Felices fiestas! Resolvé estos jueguitos para desbloquear en equipo tu premio</h1>
-            <p id="hub-subtitle" class="hero-subtitle"></p>
+      <div class="hero-graphic">
+        <div class="title-row">
+          <span class="title-pill" aria-hidden="true">🎄</span>
+          <h1 id="hub-title">¡Felices fiestas!</h1>
+        </div>
+        <p id="hub-subtitle" class="hero-subtitle">
+          Resolvé estos jueguitos para desbloquear en equipo tu premio.
+        </p>
+      </div>
+
+      <!-- Los 3 juegos estilo "Misiones" (tiles crema planos con badge rosa y flecha amarilla) -->
+      <div class="missions-grid">
+        <button class="mission-tile" data-open-game="wordle" type="button">
+          <div class="tile-badge" id="badge-wordle">1</div>
+          <div class="tile-text">
+            <h3>Wordle</h3>
+            <p id="desc-wordle">Adiviná la palabra en menos de seis intentos.</p>
+          </div>
+          <span class="tile-arrow" id="arrow-wordle">↗</span>
+        </button>
+
+        <button class="mission-tile" data-open-game="connections" type="button">
+          <div class="tile-badge" id="badge-connections">2</div>
+          <div class="tile-text">
+            <h3>Connections</h3>
+            <p id="desc-connections">Agrupá las 16 palabras en 4 categorías.</p>
+          </div>
+          <span class="tile-arrow" id="arrow-connections">↗</span>
+        </button>
+
+        <button class="mission-tile" data-open-game="strands" type="button">
+          <div class="tile-badge" id="badge-strands">3</div>
+          <div class="tile-text">
+            <h3>Strands</h3>
+            <p id="desc-strands">Encontrá las palabras escondidas.</p>
+          </div>
+          <span class="tile-arrow" id="arrow-strands">↗</span>
+        </button>
+      </div>
+
+      <!-- Franja inferior limpia (sin cards pesadas) -->
+      <div class="bottom-strip">
+        <div class="digit-inline" id="secret-digit-banner">
+          <div class="digit-circle" id="digit-box">?</div>
+          <div class="digit-copy">
+            <strong id="digit-title">Tu número secreto</strong>
+            <span id="digit-desc">Completá los 3 juegos para verlo.</span>
+            <button id="btn-copy-digit" class="link-copy" type="button" hidden>
+              Copiar mi número
+            </button>
+          </div>
+        </div>
+
+        <div class="unlock-inline">
+          <div class="unlock-head">
+            <h2>Desbloqueá tu premio</h2>
+            <button
+              id="btn-hint-toggle"
+              class="hint-bulb"
+              type="button"
+              aria-label="Ver pista"
+              aria-expanded="false"
+              title="Ver pista"
+            >
+              💡
+            </button>
           </div>
 
-          <!-- Selector rápido (bloqueado una vez elegido) -->
-          <div id="player-selector-card" class="player-selector">
-            <label for="player-select">¿Quién sos?</label>
-            <select id="player-select">
-              <option value="">Elegí tu nombre...</option>
-            </select>
-            <small id="player-locked-note" hidden>Selección bloqueada</small>
-          </div>
+          <p id="vault-hint" class="hint-popover" hidden></p>
+
+          <form id="vault-form" class="vault-form">
+            <input
+              type="text"
+              id="vault-input"
+              class="vault-input"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Código del equipo"
+            />
+            <button type="submit" class="btn-amber">Probar código</button>
+          </form>
+          <p id="vault-feedback" class="vault-feedback" aria-live="polite"></p>
         </div>
       </div>
 
-      <div class="hub-body">
-        <!-- Fila de los 3 juegos (estilo apaisado y compacto) -->
-        <div class="games-grid">
-          <article class="game-card" data-game="wordle">
-            <div class="game-icon icon-wordle">W</div>
-            <div class="game-card-content">
-              <div class="game-card-header">
-                <h3>Wordle Dash</h3>
-                <span class="status-chip" id="status-wordle">Pendiente</span>
-              </div>
-              <p id="desc-wordle">Adiviná la palabra en menos de seis intentos.</p>
-            </div>
-            <button class="btn btn-primary btn-sm" data-open-game="wordle" type="button">
-              Jugar
-            </button>
-          </article>
-
-          <article class="game-card" data-game="connections">
-            <div class="game-icon icon-connections">C</div>
-            <div class="game-card-content">
-              <div class="game-card-header">
-                <h3>Connections</h3>
-                <span class="status-chip" id="status-connections">Pendiente</span>
-              </div>
-              <p id="desc-connections">Agrupá las 16 palabras en 4 categorías de 4.</p>
-            </div>
-            <button class="btn btn-primary btn-sm" data-open-game="connections" type="button">
-              Jugar
-            </button>
-          </article>
-
-          <article class="game-card" data-game="strands">
-            <div class="game-icon icon-strands">S</div>
-            <div class="game-card-content">
-              <div class="game-card-header">
-                <h3>Strands</h3>
-                <span class="status-chip" id="status-strands">Pendiente</span>
-              </div>
-              <p id="desc-strands">Encontrá las palabras escondidas.</p>
-            </div>
-            <button class="btn btn-primary btn-sm" data-open-game="strands" type="button">
-              Jugar
-            </button>
-          </article>
-        </div>
-
-        <!-- Panel derecho: número secreto + desbloquear premio -->
-        <div class="hub-side">
-          <div id="secret-digit-banner" class="digit-banner locked">
-            <div class="digit-box" id="digit-box">?</div>
-            <div class="digit-info">
-              <h2 id="digit-title">Tu número está bloqueado</h2>
-              <p id="digit-desc">Completá los 3 juegos para revelarlo.</p>
-              <button id="btn-copy-digit" class="btn btn-secondary btn-sm" type="button" hidden>
-                Copiar mi resultado
-              </button>
-            </div>
-          </div>
-
-          <section class="vault-card">
-            <div class="vault-header">
-              <span class="vault-icon">🎁</span>
-              <div>
-                <h2>Desbloqueá tu premio</h2>
-                <p id="vault-hint">Ordená los números según quién se sumó al equipo primero.</p>
-              </div>
-            </div>
-            <form id="vault-form" class="vault-form">
-              <input
-                type="text"
-                id="vault-input"
-                class="vault-input"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="Ingresá el código"
-              />
-              <button type="submit" class="btn btn-accent">Probar código</button>
-            </form>
-            <p id="vault-feedback" class="vault-feedback" aria-live="polite"></p>
-
-            <div id="prize-reveal" class="prize-reveal" hidden>
-              <h3 id="prize-title"></h3>
-              <p id="prize-message"></p>
-              <div class="coupon-box">
-                <span>Código de premio:</span>
-                <strong id="prize-coupon"></strong>
-              </div>
-            </div>
-          </section>
+      <div id="prize-reveal" class="prize-reveal" hidden>
+        <h3 id="prize-title"></h3>
+        <p id="prize-message"></p>
+        <div class="coupon-box">
+          <span>Código de premio:</span>
+          <strong id="prize-coupon"></strong>
         </div>
       </div>
     </section>
 
     <!-- JUEGO 1: WORDLE -->
-    <section id="view-wordle" class="view">
+    <section id="view-wordle" class="view game-stage">
       <div class="game-header">
-        <h2>Wordle Dash</h2>
-        <p id="wordle-subtitle">Adiviná la palabra de 5 letras en 6 intentos.</p>
+        <h2>Wordle</h2>
+        <p id="wordle-subtitle">Adiviná la palabra de 5 letras en menos de seis intentos.</p>
       </div>
 
       <div id="wordle-message" class="toast-inline" aria-live="polite"></div>
@@ -157,7 +147,7 @@
     </section>
 
     <!-- JUEGO 2: CONNECTIONS -->
-    <section id="view-connections" class="view">
+    <section id="view-connections" class="view game-stage">
       <div class="game-header">
         <h2>Connections</h2>
         <p>Formá 4 grupos de 4 palabras que tengan algo en común.</p>
@@ -180,9 +170,9 @@
     </section>
 
     <!-- JUEGO 3: STRANDS -->
-    <section id="view-strands" class="view">
+    <section id="view-strands" class="view game-stage">
       <div class="game-header">
-        <span class="badge badge-light" id="strands-theme">Tema: Espíritu Dash 2026</span>
+        <span class="badge-light" id="strands-theme">Tema: Espíritu Dash 2026</span>
         <h2>Strands</h2>
         <p id="strands-hint">Tocá las letras adyacentes en orden para formar palabras.</p>
       </div>
@@ -199,16 +189,12 @@
         </div>
 
         <aside class="strands-sidebar">
-          <h3>Palabras encontradas (<span id="strands-count">0</span>/<span id="strands-total">5</span>)</h3>
+          <h3>Encontradas (<span id="strands-count">0</span>/<span id="strands-total">5</span>)</h3>
           <ul id="strands-list" class="strands-list"></ul>
         </aside>
       </div>
     </section>
   </main>
-
-  <footer class="footer">
-    <p>Hecho con 💙 para el equipo <strong>Dash</strong> • Fin de Año 2026</p>
-  </footer>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

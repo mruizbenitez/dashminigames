@@ -1,8 +1,7 @@
 (function () {
   const CFG = window.DASH_CONFIG;
-  const STORAGE_KEY = "dash_fin_de_ano_2026_v1";
 
-  // ----- Estado global -----
+  // ----- Estado global (se resetea en cada recarga) -----
   const state = {
     playerId: null,
     solved: {
@@ -31,29 +30,11 @@
   }
 
   function loadProgress() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (saved.solved) state.solved = { ...state.solved, ...saved.solved };
-      if (saved.prizeUnlocked) state.prizeUnlocked = true;
-      if (saved.celebratedAll) state.celebratedAll = true;
-      if (!state.playerId && saved.playerId) state.playerId = saved.playerId;
-    } catch (_) {}
+    // Intencionalmente no se carga de localStorage: cada recarga resetea todo.
   }
 
   function saveProgress() {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          playerId: state.playerId,
-          solved: state.solved,
-          prizeUnlocked: state.prizeUnlocked,
-          celebratedAll: state.celebratedAll
-        })
-      );
-    } catch (_) {}
+    // Intencionalmente no se persiste en localStorage: cada recarga resetea todo.
   }
 
   function launchConfetti(durationMs = 2400) {
@@ -145,7 +126,6 @@
 
     function lockPlayerSelect() {
       select.disabled = true;
-      $("#player-locked-note").hidden = false;
     }
 
     if (state.playerId) {
@@ -156,17 +136,23 @@
     select.addEventListener("change", () => {
       if (!select.value || state.playerId) return;
       state.playerId = select.value;
-      saveProgress();
       lockPlayerSelect();
       renderHub();
     });
 
-    $("#brand-name").textContent = CFG.brandName;
-    $("#hub-subtitle").textContent = CFG.subtitle;
     $("#desc-wordle").textContent = CFG.wordle.description;
     $("#desc-connections").textContent = CFG.connections.description;
     $("#desc-strands").textContent = CFG.strands.description;
-    $("#vault-hint").textContent = CFG.prize.hint;
+    $("#vault-hint").textContent = `Pista: ${CFG.prize.hint}`;
+
+    // Botón lamparita (pista)
+    const hintBtn = $("#btn-hint-toggle");
+    const hintEl = $("#vault-hint");
+    hintBtn.addEventListener("click", () => {
+      const isHidden = hintEl.hidden;
+      hintEl.hidden = !isHidden;
+      hintBtn.setAttribute("aria-expanded", String(isHidden));
+    });
 
     $$("[data-open-game]").forEach((btn) => {
       btn.addEventListener("click", () => showView(btn.dataset.openGame));
@@ -198,12 +184,12 @@
         state.prizeUnlocked = true;
         saveProgress();
         feedback.textContent = "¡Código correcto! Premio desbloqueado.";
-        feedback.style.color = "var(--dash-green)";
+        feedback.style.color = "#bbf7d0";
         renderPrize();
         launchConfetti(3400);
       } else {
-        feedback.textContent = "Ese código todavía no coincide. Revisá el orden (quién se sumó primero).";
-        feedback.style.color = "var(--dash-red)";
+        feedback.textContent = "Ese código todavía no coincide. Probá tocar la 💡 para ver la pista.";
+        feedback.style.color = "#fee2e2";
       }
     });
 
@@ -224,13 +210,15 @@
     const solvedCount = Object.values(state.solved).filter(Boolean).length;
 
     ["wordle", "connections", "strands"].forEach((key) => {
-      const chip = $(`#status-${key}`);
+      const tile = document.querySelector(`.mission-tile[data-open-game="${key}"]`);
+      const arrow = $(`#arrow-${key}`);
+      if (!tile || !arrow) return;
       if (state.solved[key]) {
-        chip.textContent = "Completado ✓";
-        chip.classList.add("done");
+        tile.classList.add("done");
+        arrow.textContent = "✓";
       } else {
-        chip.textContent = "Pendiente";
-        chip.classList.remove("done");
+        tile.classList.remove("done");
+        arrow.textContent = "↗";
       }
     });
 
