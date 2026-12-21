@@ -138,6 +138,7 @@
       state.playerId = select.value;
       lockPlayerSelect();
       pickWordleForPlayer();
+      pickConnectionsForPlayer();
       renderHub();
     });
 
@@ -440,6 +441,7 @@
 
   // ----- JUEGO 2: CONNECTIONS -----
   const connState = {
+    activeGroups: [],
     remainingWords: [],
     selected: [],
     solvedGroups: [],
@@ -455,11 +457,33 @@
     return copy;
   }
 
-  function initConnections() {
-    connState.remainingWords = shuffle(
-      CFG.connections.groups.flatMap((g) => g.words)
-    );
+  function pickConnectionsForPlayer() {
+    const allGroups = Array.isArray(CFG.connections.groups) ? CFG.connections.groups : [];
+    const pid = state.playerId ? state.playerId.toLowerCase() : null;
 
+    const eligible = allGroups.filter((g) => {
+      if (g.only && g.only.length > 0) {
+        return pid && g.only.includes(pid);
+      }
+      if (g.exclude && g.exclude.length > 0) {
+        return !pid || !g.exclude.includes(pid);
+      }
+      return true;
+    });
+
+    const pool = eligible.length >= 4 ? eligible : allGroups;
+    connState.activeGroups = shuffle(pool).slice(0, 4);
+    connState.remainingWords = shuffle(
+      connState.activeGroups.flatMap((g) => g.words)
+    );
+    connState.selected = [];
+    connState.solvedGroups = [];
+    connState.mistakesLeft = CFG.connections.maxMistakes;
+    setConnMsg("");
+    renderConnections();
+  }
+
+  function initConnections() {
     $("#btn-conn-shuffle").addEventListener("click", () => {
       connState.remainingWords = shuffle(connState.remainingWords);
       renderConnections();
@@ -471,7 +495,7 @@
     });
 
     $("#btn-conn-submit").addEventListener("click", submitConnections);
-    renderConnections();
+    pickConnectionsForPlayer();
   }
 
   function setConnMsg(text, type = "") {
@@ -482,7 +506,7 @@
 
   function submitConnections() {
     if (connState.selected.length !== 4) return;
-    const match = CFG.connections.groups.find((g) =>
+    const match = connState.activeGroups.find((g) =>
       g.words.every((w) => connState.selected.includes(w))
     );
 
@@ -495,12 +519,12 @@
       setConnMsg(`✓ ¡Bien! ${match.category}`, "success");
       renderConnections();
 
-      if (connState.solvedGroups.length === CFG.connections.groups.length) {
+      if (connState.solvedGroups.length === connState.activeGroups.length) {
         setConnMsg("🎉 ¡Completaste las 4 categorías!", "success");
         markGameSolved("connections");
       }
     } else {
-      const oneAway = CFG.connections.groups.some(
+      const oneAway = connState.activeGroups.some(
         (g) => g.words.filter((w) => connState.selected.includes(w)).length === 3
       );
       connState.mistakesLeft = Math.max(0, connState.mistakesLeft - 1);
@@ -551,13 +575,19 @@
     $("#btn-conn-submit").disabled = connState.selected.length !== 4;
   }
 
-  // ----- JUEGO 3: STRANDS -----
+  // ----- JUEGO 3: STRANDS (estilo NYT, 6x8 con drag + pistas) -----
   const strandsState = {
     grid: CFG.strands.grid,
-    targetWords: CFG.strands.words.map((w) => w.toUpperCase()),
-    foundWords: [],
-    foundCells: new Set(),
-    selectedCells: []
+    solutions: CFG.strands.solutions || [],
+    foundWords: new Set(),
+    foundPaths: [], // [{ word, isSpangram, path: [{r,c}] }]
+    foundCells: new Map(), // "r,c" -> "found" | "spangram"
+    selectedCells: [],
+    wrongCells: new Set(),
+    isDragging: false,
+    failCount: 0,
+    activeHintWord: null,
+    activeHintCell: null // "r,c"
   };
 
   function keyOf(r, c) {
@@ -568,49 +598,51 @@
     return Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1 && !(a.r === b.r && a.c === b.c);
   }
 
-  function initStrands() {
-    $("#strands-theme").textContent = `Tema: ${CFG.strands.theme}`;
-    $("#strands-hint").textContent = CFG.strands.hintText;
-    $("#strands-total").textContent = strandsState.targetWords.length;
+  function validateStrandsConfig() {
+    const rows = strandsState.grid.length;
+    const cols = strandsState.grid[0]?.length || 0;
+    const used = new Set();
+    let ok = true;
 
-    $("#btn-strands-clear").addEventListener("click", () => {
-      strandsState.selectedCells = [];
-      setStrandsMsg("");
-      renderStrands();
-    });
-
-    $("#btn-strands-submit").addEventListener("click", () => {
-      const word = strandsState.selectedCells
-        .map((pos) => strandsState.grid[pos.r][pos.c])
-        .join("")
-        .toUpperCase();
-
-      if (word.length < 3) {
-        setStrandsMsg("Seleccioná al menos 3 letras.", "error");
-        return;
-      }
-
-      if (strandsState.foundWords.includes(word)) {
-        setStrandsMsg("Ya encontraste esa palabra.", "error");
-      } else if (strandsState.targetWords.includes(word)) {
-        strandsState.foundWords.push(word);
-        strandsState.selectedCells.forEach((pos) =>
-          strandsState.foundCells.add(keyOf(pos.r, pos.c))
-        );
-        setStrandsMsg(`✓ ¡Encontraste ${word}!`, "success");
-        if (strandsState.foundWords.length === strandsState.targetWords.length) {
-          setStrandsMsg("🎉 ¡Encontraste todas las palabras!", "success");
-          markGameSolved("strands");
+    for (const sol of strandsState.solutions) {
+      let spelled = "";
+      for (let i = 0; i < sol.path.length; i++) {
+        const [r, c] = sol.path[i];
+        const k = keyOf(r, c);
+        if (used.has(k)) {
+          console.error(`[Strands] Celda repetida ${k} en ${sol.word}`);
+          ok = false;
         }
-      } else {
-        setStrandsMsg(`"${word}" no es una palabra del tema.`, "error");
+        used.add(k);
+        spelled += strandsState.grid[r][c];
+        if (i > 0) {
+          const [pr, pc] = sol.path[i - 1];
+          if (!isAdjacent({ r: pr, c: pc }, { r, c })) {
+            console.error(`[Strands] Salto no adyacente en ${sol.word} paso ${i}`);
+            ok = false;
+          }
+        }
       }
-
-      strandsState.selectedCells = [];
-      renderStrands();
-    });
-
-    renderStrands();
+      if (spelled !== sol.word) {
+        console.error(`[Strands] ${sol.word} deletrea "${spelled}"`);
+        ok = false;
+      }
+      if (sol.isSpangram) {
+        const rs = sol.path.map((p) => p[0]);
+        const cs = sol.path.map((p) => p[1]);
+        const topBottom = rs.includes(0) && rs.includes(rows - 1);
+        const leftRight = cs.includes(0) && cs.includes(cols - 1);
+        if (!topBottom && !leftRight) {
+          console.error(`[Strands] Spangram ${sol.word} no toca bordes opuestos`);
+          ok = false;
+        }
+      }
+    }
+    if (used.size !== rows * cols) {
+      console.error(`[Strands] Celdas cubiertas ${used.size} / ${rows * cols}`);
+      ok = false;
+    }
+    return ok;
   }
 
   function setStrandsMsg(text, type = "") {
@@ -619,65 +651,256 @@
     el.className = `toast-inline ${type}`;
   }
 
-  function handleStrandCellClick(r, c) {
+  function grantNextHintIfNeeded() {
+    if (strandsState.activeHintWord || strandsState.failCount < 3) return;
+    const remainingNormals = strandsState.solutions.filter(
+      (s) => !s.isSpangram && !strandsState.foundWords.has(s.word)
+    );
+    const remainingSpangram = strandsState.solutions.filter(
+      (s) => s.isSpangram && !strandsState.foundWords.has(s.word)
+    );
+    const next = remainingNormals[0] || remainingSpangram[0];
+    if (!next) return;
+
+    strandsState.activeHintWord = next.word;
+    const [hr, hc] = next.path[0];
+    strandsState.activeHintCell = keyOf(hr, hc);
+    strandsState.failCount = 0;
+    setStrandsMsg("¡Pista! Mirá la letra que brilla.", "success");
+    renderStrandsHintBar();
+    renderStrands();
+  }
+
+  function renderStrandsHintBar() {
+    const dots = $$("#strands-hint-dots .hint-dot");
+    dots.forEach((d, idx) => {
+      d.classList.toggle("filled", idx < strandsState.failCount);
+    });
+    const label = $("#strands-hint-label");
+    if (!label) return;
+    if (strandsState.activeHintWord) {
+      label.textContent = "Pista activa en la grilla";
+    } else {
+      const rem = Math.max(0, 3 - strandsState.failCount);
+      label.textContent = rem === 0 ? "¡Pista lista!" : `Pista en: ${rem} intento${rem === 1 ? "" : "s"}`;
+    }
+  }
+
+  function getCellCenterRelative(r, c) {
+    const wrap = $("#strands-board-wrap");
+    const cell = document.querySelector(`.strand-cell[data-r="${r}"][data-c="${c}"]`);
+    if (!wrap || !cell) return null;
+    const wr = wrap.getBoundingClientRect();
+    const cr = cell.getBoundingClientRect();
+    return {
+      x: cr.left - wr.left + cr.width / 2,
+      y: cr.top - wr.top + cr.height / 2
+    };
+  }
+
+  function renderStrandsLines() {
+    const svg = $("#strands-svg");
+    if (!svg) return;
+    svg.innerHTML = "";
+
+    const drawPath = (cells, color, opacity = 1) => {
+      if (cells.length < 2) return;
+      const pts = cells
+        .map((p) => getCellCenterRelative(p.r, p.c))
+        .filter(Boolean)
+        .map((pt) => `${pt.x},${pt.y}`)
+        .join(" ");
+      if (!pts) return;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      line.setAttribute("points", pts);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", color);
+      line.setAttribute("stroke-width", "12");
+      line.setAttribute("stroke-linecap", "round");
+      line.setAttribute("stroke-linejoin", "round");
+      line.setAttribute("opacity", String(opacity));
+      svg.appendChild(line);
+    };
+
+    strandsState.foundPaths.forEach((fp) => {
+      drawPath(fp.path, fp.isSpangram ? "#ffd166" : "#b6e3ff", 0.92);
+    });
+
+    if (strandsState.selectedCells.length >= 2) {
+      drawPath(strandsState.selectedCells, "#d9e6f2", 0.9);
+    }
+  }
+
+  function findCellAtPoint(clientX, clientY) {
+    const cells = $$(".strand-cell");
+    for (const el of cells) {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const radius = Math.min(rect.width, rect.height) * 0.42;
+      const dist = Math.hypot(clientX - cx, clientY - cy);
+      if (dist <= radius) {
+        return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+      }
+    }
+    return null;
+  }
+
+  function handlePointerStep(r, c) {
+    if (strandsState.foundCells.has(keyOf(r, c))) return;
     const sel = strandsState.selectedCells;
     const last = sel[sel.length - 1];
+    const prev = sel[sel.length - 2];
 
-    // Si toca la última celda seleccionada, la deselecciona
-    if (last && last.r === r && last.c === c) {
+    if (last && last.r === r && last.c === c) return;
+
+    // Retroceso a la penúltima letra
+    if (prev && prev.r === r && prev.c === c) {
       sel.pop();
       renderStrands();
       return;
     }
 
-    // Si ya está en la selección actual, no repetir
     if (sel.some((p) => p.r === r && p.c === c)) return;
+    if (last && !isAdjacent(last, { r, c })) return;
 
-    // Solo permitir adyacentes si ya hay selección
-    if (last && !isAdjacent(last, { r, c })) {
-      setStrandsMsg("Elegí una letra adyacente.", "error");
+    sel.push({ r, c });
+    renderStrands();
+  }
+
+  function finalizeStrandsSelection() {
+    if (!strandsState.isDragging) return;
+    strandsState.isDragging = false;
+
+    const sel = [...strandsState.selectedCells];
+    strandsState.selectedCells = [];
+
+    if (sel.length < 3) {
+      renderStrands();
       return;
     }
 
-    setStrandsMsg("");
-    sel.push({ r, c });
+    const formed = sel.map((p) => strandsState.grid[p.r][p.c]).join("").toUpperCase();
+
+    if (strandsState.foundWords.has(formed)) {
+      renderStrands();
+      return;
+    }
+
+    const match = strandsState.solutions.find((s) => s.word === formed);
+    if (match) {
+      strandsState.foundWords.add(match.word);
+      const kind = match.isSpangram ? "spangram" : "found";
+      sel.forEach((p) => strandsState.foundCells.set(keyOf(p.r, p.c), kind));
+      strandsState.foundPaths.push({ word: match.word, isSpangram: match.isSpangram, path: sel });
+
+      if (strandsState.activeHintWord === match.word) {
+        strandsState.activeHintWord = null;
+        strandsState.activeHintCell = null;
+      }
+
+      if (match.isSpangram) {
+        setStrandsMsg("⭐ ¡Encontraste el spangram!", "success");
+      } else {
+        setStrandsMsg(`✓ ¡${match.word}!`, "success");
+      }
+
+      renderStrands();
+      renderStrandsHintBar();
+
+      if (strandsState.foundWords.size === strandsState.solutions.length) {
+        setStrandsMsg("🎉 ¡Encontraste todas las palabras!", "success");
+        markGameSolved("strands");
+      } else if (strandsState.failCount >= 3) {
+        grantNextHintIfNeeded();
+      }
+      return;
+    }
+
+    // Palabra inválida (>= 3 letras): flash gris + contar intento fallido
+    strandsState.wrongCells = new Set(sel.map((p) => keyOf(p.r, p.c)));
+    if (strandsState.failCount < 3) strandsState.failCount += 1;
+    setStrandsMsg(`"${formed}" no es una palabra del tema.`, "error");
     renderStrands();
+    renderStrandsHintBar();
+
+    setTimeout(() => {
+      strandsState.wrongCells.clear();
+      renderStrands();
+      if (!strandsState.activeHintWord && strandsState.failCount >= 3) {
+        grantNextHintIfNeeded();
+      }
+    }, 360);
+  }
+
+  function initStrands() {
+    validateStrandsConfig();
+    $("#strands-theme").textContent = `Tema: ${CFG.strands.theme}`;
+    $("#strands-hint").textContent = CFG.strands.hintText;
+    $("#strands-total").textContent = strandsState.solutions.length;
+
+    const wrap = $("#strands-board-wrap");
+    wrap.addEventListener("pointerdown", (e) => {
+      const pos = findCellAtPoint(e.clientX, e.clientY);
+      if (!pos || strandsState.foundCells.has(keyOf(pos.r, pos.c))) return;
+      e.preventDefault();
+      strandsState.isDragging = true;
+      strandsState.selectedCells = [pos];
+      setStrandsMsg("");
+      renderStrands();
+      if (wrap.setPointerCapture) wrap.setPointerCapture(e.pointerId);
+    });
+
+    wrap.addEventListener("pointermove", (e) => {
+      if (!strandsState.isDragging) return;
+      e.preventDefault();
+      const pos = findCellAtPoint(e.clientX, e.clientY);
+      if (pos) handlePointerStep(pos.r, pos.c);
+    });
+
+    wrap.addEventListener("pointerup", finalizeStrandsSelection);
+    wrap.addEventListener("pointercancel", finalizeStrandsSelection);
+    window.addEventListener("resize", renderStrandsLines);
+
+    renderStrands();
+    renderStrandsHintBar();
   }
 
   function renderStrands() {
     const currentWord = strandsState.selectedCells
       .map((p) => strandsState.grid[p.r][p.c])
       .join("");
-    $("#strands-current").textContent = currentWord || "Seleccioná letras...";
+    $("#strands-current").textContent = currentWord;
+    $("#strands-count").textContent = strandsState.foundWords.size;
 
     const gridEl = $("#strands-grid");
     gridEl.innerHTML = "";
     strandsState.grid.forEach((row, r) => {
       row.forEach((letter, c) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "strand-cell";
+        const div = document.createElement("div");
+        div.className = "strand-cell";
+        div.dataset.r = String(r);
+        div.dataset.c = String(c);
         const k = keyOf(r, c);
-        if (strandsState.foundCells.has(k)) btn.classList.add("found");
+
+        const foundKind = strandsState.foundCells.get(k);
+        if (foundKind === "spangram") div.classList.add("spangram");
+        else if (foundKind === "found") div.classList.add("found");
+
+        if (strandsState.wrongCells.has(k)) div.classList.add("wrong");
         if (strandsState.selectedCells.some((p) => p.r === r && p.c === c)) {
-          btn.classList.add("selected");
+          div.classList.add("selected");
         }
-        btn.textContent = letter;
-        btn.addEventListener("click", () => handleStrandCellClick(r, c));
-        gridEl.appendChild(btn);
+        if (strandsState.activeHintCell === k && !foundKind) {
+          div.classList.add("hint-pulse");
+        }
+
+        div.textContent = letter;
+        gridEl.appendChild(div);
       });
     });
 
-    $("#strands-count").textContent = strandsState.foundWords.length;
-    const listEl = $("#strands-list");
-    listEl.innerHTML = "";
-    strandsState.targetWords.forEach((w) => {
-      const li = document.createElement("li");
-      const found = strandsState.foundWords.includes(w);
-      li.className = found ? "found" : "";
-      li.textContent = found ? `✓ ${w}` : `${"• ".repeat(w.length).trim()}`;
-      listEl.appendChild(li);
-    });
+    requestAnimationFrame(renderStrandsLines);
   }
 
   // ----- Inicializar todo -----

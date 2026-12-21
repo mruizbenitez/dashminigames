@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -172,26 +172,34 @@
     <!-- JUEGO 3: STRANDS -->
     <section id="view-strands" class="view game-stage">
       <div class="game-header">
-        <span class="badge-light" id="strands-theme">Tema: Espíritu Dash 2026</span>
+        <span class="badge-light" id="strands-theme">Tema: Viernes de filtros</span>
         <h2>Strands</h2>
-        <p id="strands-hint">Tocá las letras adyacentes en orden para formar palabras.</p>
+        <p id="strands-hint">Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.</p>
       </div>
 
-      <div class="strands-layout">
-        <div>
-          <div class="strands-current" id="strands-current">Seleccioná letras...</div>
-          <div id="strands-message" class="toast-inline" aria-live="polite"></div>
-          <div id="strands-grid" class="strands-grid" role="grid" aria-label="Grilla de Strands"></div>
-          <div class="game-actions">
-            <button id="btn-strands-clear" class="btn btn-secondary" type="button">Borrar</button>
-            <button id="btn-strands-submit" class="btn btn-primary" type="button">Verificar palabra</button>
+      <div class="strands-nyt-wrap">
+        <div class="strands-status-row">
+          <div class="strands-counter">
+            <strong id="strands-count">0</strong> de <strong id="strands-total">6</strong> encontradas
           </div>
+          <div class="strands-current" id="strands-current"></div>
         </div>
 
-        <aside class="strands-sidebar">
-          <h3>Encontradas (<span id="strands-count">0</span>/<span id="strands-total">5</span>)</h3>
-          <ul id="strands-list" class="strands-list"></ul>
-        </aside>
+        <div id="strands-message" class="toast-inline" aria-live="polite"></div>
+
+        <div class="strands-board-wrap" id="strands-board-wrap">
+          <svg id="strands-svg" class="strands-svg" aria-hidden="true"></svg>
+          <div id="strands-grid" class="strands-grid" role="grid" aria-label="Grilla de Strands"></div>
+        </div>
+
+        <div class="strands-hint-bar">
+          <span id="strands-hint-label">Pista en: 3 intentos</span>
+          <div class="hint-dots" id="strands-hint-dots">
+            <span class="hint-dot"></span>
+            <span class="hint-dot"></span>
+            <span class="hint-dot"></span>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -217,7 +225,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

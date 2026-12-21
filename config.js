@@ -61,62 +61,115 @@ window.DASH_CONFIG = {
     ]
   },
 
-  // 2. CONNECTIONS (4 grupos de 4 palabras)
+  // 2. CONNECTIONS (pool de grupos: elige 4 elegibles al azar por jugador)
   connections: {
     title: "Connections",
     description: "Agrupá las 16 palabras en 4 categorías de 4.",
     maxMistakes: 4,
     groups: [
       {
-        category: "COSAS DE UNA DAILY",
-        color: "#F9DF6D", // amarillo
+        category: "COSAS QUE SE DICEN EN LA DAILY",
+        color: "#F9DF6D",
         textColor: "#1B2430",
-        words: ["BLOCKER", "STATUS", "MINUTA", "SPRINT"]
+        words: ["MUTEADO", "CORTA", "PANTALLA", "EMPECEMOS"]
       },
       {
-        category: "ENERGÍA DE OFICINA",
-        color: "#A0C35A", // verde
+        category: "FEATURES QUE SALIERON ESTE AÑO",
+        color: "#A0C35A",
         textColor: "#1B2430",
-        words: ["CAFE", "MATE", "SNACK", "BRINDIS"]
+        words: ["MCP", "DASHY", "D&C", "OVERVIEW"]
       },
       {
-        category: "LOGROS 2026",
-        color: "#B0C4EF", // celeste
+        category: "LADO ARGENTINO DEL EQUIPO",
+        color: "#B0C4EF",
         textColor: "#1B2430",
-        words: ["LANZAMIENTO", "RECORD", "CRECIMIENTO", "EXITO"]
+        words: ["MATE", "ASADO", "TANGO", "ALFAJOR"],
+        only: ["stiven", "jesus", "jarrison"]
       },
       {
-        category: "FRASES CLÁSICAS DE CALL",
-        color: "#BA81C5", // violeta
+        category: "LADO COLOMBIANO DEL EQUIPO",
+        color: "#BA81C5",
         textColor: "#FFFFFF",
-        words: ["MUTEO", "PANTALLA", "RECONECTO", "ESCUCHAN"]
+        words: ["AREPA", "TINTO", "PARCE", "AJIACO"],
+        only: ["manu", "daher", "juan", "leandro"]
+      },
+      {
+        category: "RELACIONADAS A JESÚS",
+        color: "#F9DF6D",
+        textColor: "#1B2430",
+        words: ["DOJO", "BE", "WOLVERINE", "KARATE"]
+      },
+      {
+        category: "RELACIONADAS A DAHER",
+        color: "#A0C35A",
+        textColor: "#1B2430",
+        words: ["AUTO", "ETL", "DB", "USA"]
+      },
+      {
+        category: "RELACIONADAS A JARRI",
+        color: "#B0C4EF",
+        textColor: "#1B2430",
+        words: ["TALA", "MERGE", "VIAJE", "FE"]
+      },
+      {
+        category: "RELACIONADO A JUAN",
+        color: "#BA81C5",
+        textColor: "#FFFFFF",
+        words: ["ROMAN", "BOMBONERA", "XENEIZE", "COPAS"],
+        exclude: ["juan"]
       }
     ]
   },
 
-  // 3. STRANDS (Sopa de letras temática 6x6)
+  // 3. STRANDS (6 columnas x 8 filas = 48 celdas, sin sobrantes)
   strands: {
     title: "Strands",
     description: "Encontrá las palabras escondidas.",
-    theme: "Espíritu Dash 2026",
-    // Grilla de 6 filas x 6 columnas
+    theme: "Viernes de filtros",
+    hintText: "Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.",
+    spangram: "VIERNESDEFILTROS",
     grid: [
-      ["E", "Q", "U", "I", "P", "O"],
-      ["R", "I", "S", "A", "S", "M"],
-      ["F", "E", "S", "T", "E", "J"],
-      ["S", "O", "C", "I", "O", "O"],
-      ["I", "D", "E", "A", "S", "R"],
-      ["G", "A", "N", "A", "S", "S"]
+      ["P", "V", "I", "B", "I", "G"],
+      ["E", "R", "E", "E", "T", "O"],
+      ["R", "N", "E", "S", "R", "O"],
+      ["E", "D", "S", "T", "O", "B"],
+      ["Z", "E", "F", "C", "O", "N"],
+      ["O", "L", "I", "O", "J", "E"],
+      ["S", "T", "R", "P", "E", "L"],
+      ["O", "S", "O", "A", "C", "U"]
     ],
-    // Palabras válidas a encontrar (todas deben poder trazarse con celdas adyacentes)
-    // Coordenadas verificadas sobre la grilla 6x6 (fila, col)
-    words: [
-      "EQUIPO",
-      "RISAS",
-      "SOCIO",
-      "IDEAS",
-      "GANAS"
-    ],
-    hintText: "Tip: tocá las letras en orden (o arrastrá el dedo) y presioná 'Verificar palabra'."
+    // Caminos verificados [fila, columna] para validación y pistas
+    solutions: [
+      {
+        word: "PEREZOSO",
+        isSpangram: false,
+        path: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]]
+      },
+      {
+        word: "BIGOTES",
+        isSpangram: false,
+        path: [[0,3],[0,4],[0,5],[1,5],[1,4],[1,3],[2,3]]
+      },
+      {
+        word: "ROBOT",
+        isSpangram: false,
+        path: [[2,4],[2,5],[3,5],[3,4],[3,3]]
+      },
+      {
+        word: "CONEJO",
+        isSpangram: false,
+        path: [[4,3],[4,4],[4,5],[5,5],[5,4],[5,3]]
+      },
+      {
+        word: "PELUCA",
+        isSpangram: false,
+        path: [[6,3],[6,4],[6,5],[7,5],[7,4],[7,3]]
+      },
+      {
+        word: "VIERNESDEFILTROS",
+        isSpangram: true,
+        path: [[0,1],[0,2],[1,2],[1,1],[2,1],[2,2],[3,2],[3,1],[4,1],[4,2],[5,2],[5,1],[6,1],[6,2],[7,2],[7,1]]
+      }
+    ]
   }
 };
