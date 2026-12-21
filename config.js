@@ -36,7 +36,7 @@ window.DASH_CONFIG = {
       "Del primer commit al último."
     ],
     title: "🎁 ¡Disfrutá tu Gift Card de Amazon de $150 USD!",
-    message: "¡Gracias por tu trabajo este año! Fue un gran año para Dash. Les deseamos lo mejor para estas fiestas y el año que viene. ¡Vamos por más! Sigamos consolidando esta buena dinámica de equipo.",
+    message: "¡Gracias por tu trabajo este año! Les deseamos lo mejor para estas fiestas y el año que viene. Sigamos consolidando este gran equipo.",
     jarriExtra: "Te esperamos por Buenos Aires en 2027 ;)",
     couponCode: "AMAZON $150 USD",
     leandroTitle: "🎄 ¡Felices fiestas, Lean!",
@@ -121,22 +121,22 @@ window.DASH_CONFIG = {
     ]
   },
 
-  // 3. STRANDS (6 columnas x 8 filas = 48 celdas, sin sobrantes)
+  // 3. STRANDS (6 columnas x 8 filas = 48 celdas, con diagonales)
   strands: {
     title: "Strands",
     description: "Encontrá las palabras escondidas.",
-    theme: "Viernes de filtros",
+    theme: "Alteregos semanales",
     hintText: "Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.",
     spangram: "VIERNESDEFILTROS",
     grid: [
-      ["P", "V", "I", "B", "I", "G"],
-      ["E", "R", "E", "E", "T", "O"],
-      ["R", "N", "E", "S", "R", "O"],
-      ["E", "D", "S", "T", "O", "B"],
-      ["Z", "E", "F", "C", "O", "N"],
-      ["O", "L", "I", "O", "J", "E"],
-      ["S", "T", "R", "P", "E", "L"],
-      ["O", "S", "O", "A", "C", "U"]
+      ["P", "V", "E", "B", "G", "O"],
+      ["E", "R", "I", "S", "I", "T"],
+      ["R", "N", "S", "R", "E", "O"],
+      ["E", "D", "E", "O", "B", "T"],
+      ["Z", "E", "I", "C", "N", "J"],
+      ["O", "L", "F", "O", "E", "O"],
+      ["S", "T", "O", "P", "L", "C"],
+      ["O", "S", "R", "E", "U", "A"]
     ],
     // Caminos verificados [fila, columna] para validación y pistas
     solutions: [
@@ -148,27 +148,27 @@ window.DASH_CONFIG = {
       {
         word: "BIGOTES",
         isSpangram: false,
-        path: [[0,3],[0,4],[0,5],[1,5],[1,4],[1,3],[2,3]]
+        path: [[0,3],[1,4],[0,4],[0,5],[1,5],[2,4],[1,3]]
       },
       {
         word: "ROBOT",
         isSpangram: false,
-        path: [[2,4],[2,5],[3,5],[3,4],[3,3]]
+        path: [[2,3],[3,3],[3,4],[2,5],[3,5]]
       },
       {
         word: "CONEJO",
         isSpangram: false,
-        path: [[4,3],[4,4],[4,5],[5,5],[5,4],[5,3]]
+        path: [[4,3],[5,3],[4,4],[5,4],[4,5],[5,5]]
       },
       {
         word: "PELUCA",
         isSpangram: false,
-        path: [[6,3],[6,4],[6,5],[7,5],[7,4],[7,3]]
+        path: [[6,3],[7,3],[6,4],[7,4],[6,5],[7,5]]
       },
       {
         word: "VIERNESDEFILTROS",
         isSpangram: true,
-        path: [[0,1],[0,2],[1,2],[1,1],[2,1],[2,2],[3,2],[3,1],[4,1],[4,2],[5,2],[5,1],[6,1],[6,2],[7,2],[7,1]]
+        path: [[0,1],[1,2],[0,2],[1,1],[2,1],[3,2],[2,2],[3,1],[4,1],[5,2],[4,2],[5,1],[6,1],[7,2],[6,2],[7,1]]
       }
     ]
   }
