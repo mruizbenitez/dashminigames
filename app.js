@@ -142,14 +142,22 @@
       opt.textContent = p.name;
       select.appendChild(opt);
     });
-    if (state.playerId) select.value = state.playerId;
 
-    // Mostrar selector si no vino ?p= en la URL
-    $("#player-selector-card").hidden = Boolean(paramPlayer && getPlayerById(paramPlayer));
+    function lockPlayerSelect() {
+      select.disabled = true;
+      $("#player-locked-note").hidden = false;
+    }
+
+    if (state.playerId) {
+      select.value = state.playerId;
+      lockPlayerSelect();
+    }
 
     select.addEventListener("change", () => {
-      state.playerId = select.value || null;
+      if (!select.value || state.playerId) return;
+      state.playerId = select.value;
       saveProgress();
+      lockPlayerSelect();
       renderHub();
     });
 
@@ -213,14 +221,7 @@
 
   function renderHub() {
     const player = getPlayerById(state.playerId);
-    $("#player-pill-text").textContent = player ? `Hola, ${player.name}` : "Elegí tu nombre";
-    $("#hub-title").textContent = player
-      ? `¡Hola ${player.name}! Desbloqueá tu número secreto`
-      : "Desbloqueá tu número secreto de Dash";
-
     const solvedCount = Object.values(state.solved).filter(Boolean).length;
-    $("#progress-label").textContent = `${solvedCount} / 3 juegos completados`;
-    $("#progress-fill").style.width = `${Math.round((solvedCount / 3) * 100)}%`;
 
     ["wordle", "connections", "strands"].forEach((key) => {
       const chip = $(`#status-${key}`);

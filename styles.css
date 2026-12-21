@@ -131,9 +131,9 @@ body {
 
 /* Container & Views */
 .container {
-  max-width: 1020px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 20px 56px;
+  padding: 20px 24px 28px;
 }
 
 .view {
@@ -160,11 +160,19 @@ body {
 .hero {
   background: linear-gradient(135deg, var(--dash-navy) 0%, #0a46a8 65%, #1168e6 100%);
   color: #fff;
-  border-radius: 26px;
-  padding: 36px 32px;
+  border-radius: 22px;
+  padding: 26px 32px;
   box-shadow: var(--shadow-lg);
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.hero-main {
+  flex: 1;
 }
 
 .hero::after {
@@ -200,30 +208,32 @@ body {
 
 .hero h1 {
   font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1.1;
-  margin: 14px 0 12px;
-  max-width: 680px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+  max-width: 720px;
 }
 
 .hero-subtitle {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.45;
   color: rgba(255, 255, 255, 0.88);
   max-width: 650px;
 }
 
 .player-selector {
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  max-width: 360px;
+  flex-shrink: 0;
+  width: 230px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   display: flex;
   flex-direction: column;
   gap: 6px;
+  position: relative;
+  z-index: 2;
 }
 
 .player-selector label {
@@ -232,7 +242,7 @@ body {
 }
 
 .player-selector select {
-  padding: 9px 12px;
+  padding: 8px 10px;
   border-radius: 10px;
   border: 0;
   font-size: 14px;
@@ -241,48 +251,41 @@ body {
   background: #fff;
 }
 
+.player-selector select:disabled {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--dash-navy);
+  cursor: not-allowed;
+}
+
 .player-selector small {
-  font-size: 12px;
-  opacity: 0.85;
+  font-size: 11px;
+  opacity: 0.9;
 }
 
-.progress-wrap {
-  margin-top: 24px;
-  max-width: 460px;
+/* Hub 2-column horizontal body */
+.hub-body {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+  align-items: start;
 }
 
-.progress-header {
+.hub-side {
   display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 8px;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.progress-bar {
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--dash-cyan), var(--dash-gold));
-  transition: width 0.35s ease;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* Secret Digit Banner */
 .digit-banner {
-  margin-top: 22px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 24px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   box-shadow: var(--shadow);
 }
 
@@ -292,14 +295,14 @@ body {
 }
 
 .digit-box {
-  width: 72px;
-  height: 72px;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
-  border-radius: 18px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
   font-family: "Space Grotesk", sans-serif;
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 700;
   background: var(--dash-sky);
   color: var(--dash-blue);
@@ -314,51 +317,58 @@ body {
 }
 
 .digit-info h2 {
-  margin: 0 0 4px;
-  font-size: 19px;
+  margin: 0 0 2px;
+  font-size: 17px;
   color: var(--dash-navy);
 }
 
 .digit-info p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
-/* Games Grid */
+/* Games list (horizontal compact rows) */
 .games-grid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .game-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 22px;
+  padding: 18px 20px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   box-shadow: var(--shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .game-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 
-.game-card-top {
+.game-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-card-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
 }
 
 .game-icon {
   width: 48px;
   height: 48px;
+  flex-shrink: 0;
   border-radius: 14px;
   display: grid;
   place-items: center;
@@ -381,9 +391,9 @@ body {
 }
 
 .status-chip {
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   background: #f1f5f9;
   color: var(--muted);
@@ -396,16 +406,21 @@ body {
 
 .game-card h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--dash-navy);
 }
 
 .game-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.game-card .btn {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 10px 18px;
 }
 
 /* Buttons */
@@ -474,11 +489,11 @@ body {
 
 /* Vault */
 .vault-card {
-  margin-top: 26px;
+  margin-top: 0;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 20px;
   box-shadow: var(--shadow);
 }
 
@@ -907,8 +922,15 @@ body {
 }
 
 /* Responsive */
-@media (max-width: 820px) {
-  .games-grid {
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .player-selector {
+    width: 100%;
+  }
+  .hub-body {
     grid-template-columns: 1fr;
   }
   .strands-layout {

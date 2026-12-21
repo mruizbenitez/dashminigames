@@ -12,17 +12,18 @@
 
 window.DASH_CONFIG = {
   brandName: "Dash",
-  editionTitle: "Tarjeta Interactiva • Fin de Año 2026",
-  subtitle: "Resolvé los 3 juegos para desbloquear tu número secreto. Juntando los de todo el equipo (ordenados por quién se sumó primero), ¡abrimos el premio!",
+  editionTitle: "¡Felices fiestas!",
+  subtitle: "Resolvé los 3 juegos para desbloquear tu número secreto y entre todos abrir el premio.",
 
   // Orden del código final: de izquierda a derecha según "order" (1 = quien se sumó primero)
   team: [
-    { id: "ana", name: "Ana", order: 1, digit: "4" },
-    { id: "lucas", name: "Lucas", order: 2, digit: "8" },
-    { id: "sofia", name: "Sofía", order: 3, digit: "2" },
-    { id: "martin", name: "Martín", order: 4, digit: "6" },
-    { id: "juli", name: "Juli", order: 5, digit: "1" },
-    { id: "tomas", name: "Tomás", order: 6, digit: "9" }
+    { id: "manu", name: "Manu", order: 1, digit: "4" },
+    { id: "juan", name: "Juan", order: 2, digit: "8" },
+    { id: "stiven", name: "Stiven", order: 3, digit: "2" },
+    { id: "jarrison", name: "Jarrison", order: 4, digit: "6" },
+    { id: "jesus", name: "Jesús", order: 5, digit: "1" },
+    { id: "daher", name: "Daher", order: 6, digit: "9" },
+    { id: "leandro", name: "Leandro", order: 7, digit: "5" }
   ],
 
   // Premio final cuando ingresan todos los dígitos en orden
@@ -36,7 +37,7 @@ window.DASH_CONFIG = {
   // 1. WORDLE (5 letras, en mayúsculas, sin tildes)
   wordle: {
     title: "Wordle Dash",
-    description: "Adiviná la palabra de 5 letras relacionada con nuestro año.",
+    description: "Adiviná la palabra en menos de seis intentos.",
     solution: "METAS",
     maxAttempts: 6
   },
@@ -77,7 +78,7 @@ window.DASH_CONFIG = {
   // 3. STRANDS (Sopa de letras temática 6x6)
   strands: {
     title: "Strands",
-    description: "Encontrá las palabras escondidas que describen al equipo.",
+    description: "Encontrá las palabras escondidas.",
     theme: "Espíritu Dash 2026",
     // Grilla de 6 filas x 6 columnas
     grid: [
