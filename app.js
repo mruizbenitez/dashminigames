@@ -17,6 +17,13 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+  function setClue(el, label, text) {
+    const tag = document.createElement("span");
+    tag.className = "clue-label";
+    tag.textContent = label;
+    el.replaceChildren(tag, text);
+  }
+
   function getPlayerById(id) {
     if (!id) return null;
     return CFG.team.find((p) => p.id.toLowerCase() === String(id).toLowerCase()) || null;
@@ -153,7 +160,10 @@
       const isHidden = hintEl.hidden;
       if (isHidden && Array.isArray(CFG.prize.hints) && CFG.prize.hints.length > 0) {
         const pick = CFG.prize.hints[Math.floor(Math.random() * CFG.prize.hints.length)];
-        hintEl.textContent = `Pista: ${pick}`;
+        const note = document.createElement("strong");
+        note.className = "hint-team-note";
+        note.textContent = CFG.prize.teamNote || "";
+        hintEl.replaceChildren(`Pista: ${pick}`, note);
       }
       hintEl.hidden = !isHidden;
       hintBtn.setAttribute("aria-expanded", String(isHidden));
@@ -267,7 +277,7 @@
     keyColors: {}
   };
 
-  function pickWordleForPlayer() {
+  function pickWordleForPlayer(avoidWord = null) {
     const bank = Array.isArray(CFG.wordle.words) ? CFG.wordle.words : [];
     const pid = state.playerId ? state.playerId.toLowerCase() : null;
 
@@ -284,7 +294,10 @@
     const pool = eligible.length > 0 ? eligible : bank;
     if (pool.length === 0) return;
 
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    // Al reintentar, evitar repetir la palabra que se acaba de mostrar
+    const fresh = pool.filter((entry) => entry.word.toUpperCase() !== avoidWord);
+    const options = fresh.length > 0 ? fresh : pool;
+    const chosen = options[Math.floor(Math.random() * options.length)];
     wordleState.solution = chosen.word.toUpperCase();
     wordleState.hint = chosen.hint || "";
     wordleState.guesses = [];
@@ -294,12 +307,26 @@
 
     const hintPill = $("#wordle-hint-pill");
     if (hintPill) {
-      hintPill.textContent = wordleState.hint ? `Pista: ${wordleState.hint}` : "";
+      setClue(hintPill, "Pista", wordleState.hint);
       hintPill.hidden = !wordleState.hint;
     }
 
+    $("#btn-wordle-retry").hidden = true;
+    setWordleMsg("");
     renderWordleBoard();
     renderWordleKeyboard();
+  }
+
+  // Palabras aceptadas: diccionario (palabras.js) + palabras clave de config.js
+  const wordleKeyWords = new Set(
+    [CFG.wordle.solution, ...(CFG.wordle.words || []).map((entry) => entry.word)].map((w) =>
+      w.toUpperCase()
+    )
+  );
+
+  function isValidWord(word) {
+    if (!window.DASH_WORDS) return true; // si no cargó el diccionario, no bloquear el juego
+    return wordleKeyWords.has(word) || window.DASH_WORDS.has(word);
   }
 
   const KB_ROWS = [
@@ -310,9 +337,12 @@
 
   function initWordle() {
     pickWordleForPlayer();
+    $("#btn-wordle-retry").addEventListener("click", () => pickWordleForPlayer(wordleState.solution));
 
     window.addEventListener("keydown", (e) => {
       if (activeView !== "wordle" || wordleState.done) return;
+      // Evita que Enter también "clickee" la última tecla tocada en pantalla
+      if (e.key === "Enter" && e.target.closest?.(".kb-key")) e.preventDefault();
       if (e.key === "Enter") handleWordleKey("ENTER");
       else if (e.key === "Backspace") handleWordleKey("⌫");
       else if (/^[a-zA-ZñÑ]$/.test(e.key)) handleWordleKey(e.key.toUpperCase());
@@ -361,6 +391,11 @@
         return;
       }
       const guess = wordleState.current;
+      if (!isValidWord(guess)) {
+        setWordleMsg(`"${guess}" no está en el diccionario. Probá con otra palabra.`, "error");
+        $("#wordle-board").children[wordleState.guesses.length].classList.add("invalid");
+        return;
+      }
       const evalRes = evaluateGuess(guess, wordleState.solution);
       wordleState.guesses.push({ word: guess, eval: evalRes });
 
@@ -383,7 +418,8 @@
         markGameSolved("wordle");
       } else if (wordleState.guesses.length >= wordleState.maxAttempts) {
         wordleState.done = true;
-        setWordleMsg(`La palabra era ${wordleState.solution}. ¡Tocá acá o recargá para reintentar!`, "error");
+        setWordleMsg(`La palabra era ${wordleState.solution}. ¡Reintentá con otra!`, "error");
+        $("#btn-wordle-retry").hidden = false;
       }
       return;
     }
@@ -473,6 +509,11 @@
 
     const pool = eligible.length >= 4 ? eligible : allGroups;
     connState.activeGroups = shuffle(pool).slice(0, 4);
+    resetConnections();
+  }
+
+  // Vuelve a empezar con las mismas 4 categorías
+  function resetConnections() {
     connState.remainingWords = shuffle(
       connState.activeGroups.flatMap((g) => g.words)
     );
@@ -495,6 +536,7 @@
     });
 
     $("#btn-conn-submit").addEventListener("click", submitConnections);
+    $("#btn-conn-retry").addEventListener("click", resetConnections);
     pickConnectionsForPlayer();
   }
 
@@ -505,7 +547,7 @@
   }
 
   function submitConnections() {
-    if (connState.selected.length !== 4) return;
+    if (connState.selected.length !== 4 || connState.mistakesLeft === 0) return;
     const match = connState.activeGroups.find((g) =>
       g.words.every((w) => connState.selected.includes(w))
     );
@@ -528,12 +570,18 @@
         (g) => g.words.filter((w) => connState.selected.includes(w)).length === 3
       );
       connState.mistakesLeft = Math.max(0, connState.mistakesLeft - 1);
-      setConnMsg(oneAway ? "¡Casi! Estás a una palabra..." : "No coinciden. Probá otra combinación.", "error");
+      if (connState.mistakesLeft === 0) {
+        connState.selected = [];
+        setConnMsg("Te quedaste sin intentos. ¡Reintentá!", "error");
+      } else {
+        setConnMsg(oneAway ? "¡Casi! Estás a una palabra..." : "No coinciden. Probá otra combinación.", "error");
+      }
       renderConnections();
     }
   }
 
   function renderConnections() {
+    const lost = connState.mistakesLeft === 0;
     const solvedEl = $("#connections-solved");
     solvedEl.innerHTML = "";
     connState.solvedGroups.forEach((g) => {
@@ -553,6 +601,7 @@
       btn.className = "conn-tile";
       if (connState.selected.includes(word)) btn.classList.add("selected");
       btn.textContent = word;
+      btn.disabled = lost;
       btn.addEventListener("click", () => {
         if (connState.selected.includes(word)) {
           connState.selected = connState.selected.filter((w) => w !== word);
@@ -573,6 +622,10 @@
     }
 
     $("#btn-conn-submit").disabled = connState.selected.length !== 4;
+    ["shuffle", "deselect", "submit"].forEach((name) => {
+      $(`#btn-conn-${name}`).hidden = lost;
+    });
+    $("#btn-conn-retry").hidden = !lost;
   }
 
   // ----- JUEGO 3: STRANDS (estilo NYT, 6x8 con drag + pistas) -----
@@ -586,8 +639,9 @@
     wrongCells: new Set(),
     isDragging: false,
     failCount: 0,
+    round: 0,
     activeHintWord: null,
-    activeHintCell: null // "r,c"
+    activeHintCells: new Set() // "r,c" de todas las letras de la palabra
   };
 
   function keyOf(r, c) {
@@ -602,6 +656,7 @@
     const rows = strandsState.grid.length;
     const cols = strandsState.grid[0]?.length || 0;
     const used = new Set();
+    const diagonals = new Map(); // cuadrado de 2x2 -> dirección de la diagonal usada
     let ok = true;
 
     for (const sol of strandsState.solutions) {
@@ -620,6 +675,15 @@
           if (!isAdjacent({ r: pr, c: pc }, { r, c })) {
             console.error(`[Strands] Salto no adyacente en ${sol.word} paso ${i}`);
             ok = false;
+          }
+          if (pr !== r && pc !== c) {
+            const square = keyOf(Math.min(pr, r), Math.min(pc, c));
+            const dir = (r - pr) * (c - pc);
+            if (diagonals.has(square) && diagonals.get(square) !== dir) {
+              console.error(`[Strands] Líneas cruzadas en ${sol.word} paso ${i}`);
+              ok = false;
+            }
+            diagonals.set(square, dir);
           }
         }
       }
@@ -659,14 +723,14 @@
     const remainingSpangram = strandsState.solutions.filter(
       (s) => s.isSpangram && !strandsState.foundWords.has(s.word)
     );
-    const next = remainingNormals[0] || remainingSpangram[0];
+    const next =
+      remainingNormals[Math.floor(Math.random() * remainingNormals.length)] || remainingSpangram[0];
     if (!next) return;
 
     strandsState.activeHintWord = next.word;
-    const [hr, hc] = next.path[0];
-    strandsState.activeHintCell = keyOf(hr, hc);
+    strandsState.activeHintCells = new Set(next.path.map(([r, c]) => keyOf(r, c)));
     strandsState.failCount = 0;
-    setStrandsMsg("¡Pista! Mirá la letra que brilla.", "success");
+    setStrandsMsg("¡Pista! Las letras que brillan forman una palabra.", "success");
     renderStrandsHintBar();
     renderStrands();
   }
@@ -788,6 +852,13 @@
     }
 
     const match = strandsState.solutions.find((s) => s.word === formed);
+    // Cada letra pertenece a una sola palabra: tiene que ser el camino de la solución
+    if (match && !sel.every((p, i) => p.r === match.path[i][0] && p.c === match.path[i][1])) {
+      setStrandsMsg(`${match.word} está, pero con otras letras.`, "error");
+      renderStrands();
+      return;
+    }
+
     if (match) {
       strandsState.foundWords.add(match.word);
       const kind = match.isSpangram ? "spangram" : "found";
@@ -796,7 +867,7 @@
 
       if (strandsState.activeHintWord === match.word) {
         strandsState.activeHintWord = null;
-        strandsState.activeHintCell = null;
+        strandsState.activeHintCells = new Set();
       }
 
       if (match.isSpangram) {
@@ -824,7 +895,9 @@
     renderStrands();
     renderStrandsHintBar();
 
+    const round = strandsState.round;
     setTimeout(() => {
+      if (round !== strandsState.round) return; // se reinició mientras tanto
       strandsState.wrongCells.clear();
       renderStrands();
       if (!strandsState.activeHintWord && strandsState.failCount >= 3) {
@@ -833,9 +906,26 @@
     }, 360);
   }
 
+  function resetStrands() {
+    strandsState.round += 1;
+    strandsState.foundWords.clear();
+    strandsState.foundPaths = [];
+    strandsState.foundCells.clear();
+    strandsState.selectedCells = [];
+    strandsState.wrongCells.clear();
+    strandsState.isDragging = false;
+    strandsState.failCount = 0;
+    strandsState.activeHintWord = null;
+    strandsState.activeHintCells = new Set();
+    setStrandsMsg("");
+    renderStrands();
+    renderStrandsHintBar();
+  }
+
   function initStrands() {
     validateStrandsConfig();
-    $("#strands-theme").textContent = `Tema: ${CFG.strands.theme}`;
+    setClue($("#strands-theme"), "Tema", CFG.strands.theme);
+    $("#btn-strands-retry").addEventListener("click", resetStrands);
     $("#strands-hint").textContent = CFG.strands.hintText;
     $("#strands-total").textContent = strandsState.solutions.length;
 
@@ -891,7 +981,7 @@
         if (strandsState.selectedCells.some((p) => p.r === r && p.c === c)) {
           div.classList.add("selected");
         }
-        if (strandsState.activeHintCell === k && !foundKind) {
+        if (strandsState.activeHintCells.has(k) && !foundKind) {
           div.classList.add("hint-pulse");
         }
 

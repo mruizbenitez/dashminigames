@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -25,7 +25,7 @@
       <div class="topbar-actions">
         <div class="player-picker" id="player-selector-card">
           <label for="player-select">Jugador:</label>
-          <select id="player-select">
+          <select id="player-select" aria-label="Jugador">
             <option value="">Elegí tu nombre...</option>
           </select>
         </div>
@@ -137,13 +137,16 @@
     <section id="view-wordle" class="view game-stage">
       <div class="game-header">
         <h2>Wordle</h2>
-        <p id="wordle-subtitle">Adiviná la palabra de 5 letras en menos de seis intentos.</p>
-        <span class="badge-light" id="wordle-hint-pill" style="margin-top: 10px;"></span>
+        <p id="wordle-subtitle" class="game-instructions">Adiviná la palabra de 5 letras en menos de seis intentos.</p>
+        <div class="clue-callout" id="wordle-hint-pill"></div>
       </div>
 
       <div id="wordle-message" class="toast-inline" aria-live="polite"></div>
       <div id="wordle-board" class="wordle-board" role="grid" aria-label="Tablero de Wordle"></div>
       <div id="wordle-keyboard" class="keyboard" aria-label="Teclado en pantalla"></div>
+      <div class="game-actions">
+        <button id="btn-wordle-retry" class="btn btn-primary" type="button" hidden>Reintentar</button>
+      </div>
     </section>
 
     <!-- JUEGO 2: CONNECTIONS -->
@@ -166,15 +169,16 @@
         <button id="btn-conn-shuffle" class="btn btn-secondary" type="button">Mezclar</button>
         <button id="btn-conn-deselect" class="btn btn-secondary" type="button">Limpiar selección</button>
         <button id="btn-conn-submit" class="btn btn-primary" type="button" disabled>Enviar grupo</button>
+        <button id="btn-conn-retry" class="btn btn-primary" type="button" hidden>Reintentar</button>
       </div>
     </section>
 
     <!-- JUEGO 3: STRANDS -->
     <section id="view-strands" class="view game-stage">
       <div class="game-header">
-        <span class="badge-light" id="strands-theme">Tema: Alteregos semanales</span>
         <h2>Strands</h2>
-        <p id="strands-hint">Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.</p>
+        <div class="clue-callout" id="strands-theme"></div>
+        <p id="strands-hint" class="game-instructions">Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.</p>
       </div>
 
       <div class="strands-nyt-wrap">
@@ -199,6 +203,10 @@
             <span class="hint-dot"></span>
             <span class="hint-dot"></span>
           </div>
+        </div>
+
+        <div class="game-actions">
+          <button id="btn-strands-retry" class="btn btn-secondary" type="button">Empezar de nuevo</button>
         </div>
       </div>
     </section>
@@ -225,7 +233,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="config.js?v=13"></script>
+  <script src="palabras.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

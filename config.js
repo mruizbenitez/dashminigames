@@ -30,11 +30,13 @@ window.DASH_CONFIG = {
   // Premio final cuando ingresan todos los dígitos en orden
   prize: {
     hints: [
-      "El que llega primero, se sienta primero.",
-      "Las raíces primero, las hojas nuevas al final.",
-      "¿FIFO en Dash?",
-      "Del primer commit al último."
+      "El que llegó primero, se anota primero.",
+      "Las raíces van primero, las hojas nuevas al final.",
+      "¿First in First Written?",
+      "Desde el primer commit al último."
     ],
+    // Se muestra siempre debajo de la pista
+    teamNote: "Esto no se resuelve sin el equipo: compartan todos su número y piensen juntos lo que falta.",
     title: "🎁 ¡Disfrutá tu Gift Card de Amazon de $150 USD!",
     message: "¡Gracias por tu trabajo este año! Les deseamos lo mejor para estas fiestas y el año que viene. Sigamos consolidando este gran equipo.",
     jarriExtra: "Te esperamos por Buenos Aires en 2027 ;)",
@@ -97,7 +99,7 @@ window.DASH_CONFIG = {
         category: "RELACIONADAS A JESÚS",
         color: "#F9DF6D",
         textColor: "#1B2430",
-        words: ["DOJO", "BE", "WOLVERINE", "KARATE"]
+        words: ["DOJO", "BACKEND", "WOLVERINE", "KARATE"]
       },
       {
         category: "RELACIONADAS A DAHER",
@@ -109,7 +111,7 @@ window.DASH_CONFIG = {
         category: "RELACIONADAS A JARRI",
         color: "#B0C4EF",
         textColor: "#1B2430",
-        words: ["TALA", "MERGE", "VIAJE", "FE"]
+        words: ["TALA", "MERGE", "VIAJE", "FRONTEND"]
       },
       {
         category: "RELACIONADO A JUAN",
@@ -130,13 +132,13 @@ window.DASH_CONFIG = {
     spangram: "VIERNESDEFILTROS",
     grid: [
       ["P", "V", "E", "B", "G", "O"],
-      ["E", "R", "I", "S", "I", "T"],
-      ["R", "N", "S", "R", "E", "O"],
-      ["E", "D", "E", "O", "B", "T"],
-      ["Z", "E", "I", "C", "N", "J"],
-      ["O", "L", "F", "O", "E", "O"],
-      ["S", "T", "O", "P", "L", "C"],
-      ["O", "S", "R", "E", "U", "A"]
+      ["E", "I", "R", "S", "I", "T"],
+      ["R", "E", "N", "T", "E", "R"],
+      ["E", "D", "S", "N", "O", "O"],
+      ["Z", "E", "I", "O", "E", "B"],
+      ["O", "F", "L", "C", "J", "O"],
+      ["S", "T", "R", "P", "L", "C"],
+      ["O", "S", "O", "E", "U", "A"]
     ],
     // Caminos verificados [fila, columna] para validación y pistas
     solutions: [
@@ -153,12 +155,12 @@ window.DASH_CONFIG = {
       {
         word: "ROBOT",
         isSpangram: false,
-        path: [[2,3],[3,3],[3,4],[2,5],[3,5]]
+        path: [[2,5],[3,5],[4,5],[3,4],[2,3]]
       },
       {
         word: "CONEJO",
         isSpangram: false,
-        path: [[4,3],[5,3],[4,4],[5,4],[4,5],[5,5]]
+        path: [[5,3],[4,3],[3,3],[4,4],[5,4],[5,5]]
       },
       {
         word: "PELUCA",
@@ -168,7 +170,7 @@ window.DASH_CONFIG = {
       {
         word: "VIERNESDEFILTROS",
         isSpangram: true,
-        path: [[0,1],[1,2],[0,2],[1,1],[2,1],[3,2],[2,2],[3,1],[4,1],[5,2],[4,2],[5,1],[6,1],[7,2],[6,2],[7,1]]
+        path: [[0,1],[1,1],[0,2],[1,2],[2,2],[2,1],[3,2],[3,1],[4,1],[5,1],[4,2],[5,2],[6,1],[6,2],[7,2],[7,1]]
       }
     ]
   }
