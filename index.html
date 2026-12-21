@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -86,15 +86,13 @@
           <div class="digit-copy">
             <strong id="digit-title">Tu número secreto</strong>
             <span id="digit-desc">Completá los 3 juegos para verlo.</span>
-            <button id="btn-copy-digit" class="link-copy" type="button" hidden>
-              Copiar mi número
-            </button>
           </div>
         </div>
 
         <div class="unlock-inline">
           <div class="unlock-head">
             <h2>Desbloqueá tu premio</h2>
+            <span class="digits-tag">7 dígitos</span>
             <button
               id="btn-hint-toggle"
               class="hint-bulb"
@@ -115,8 +113,9 @@
               id="vault-input"
               class="vault-input"
               inputmode="numeric"
+              maxlength="7"
               autocomplete="off"
-              placeholder="Código del equipo"
+              placeholder="Ingresá los 7 dígitos"
             />
             <button type="submit" class="btn-amber">Probar código</button>
           </form>
@@ -196,7 +195,29 @@
     </section>
   </main>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <!-- Pop-up modal del premio -->
+  <div id="prize-modal" class="prize-modal" role="dialog" aria-modal="true" aria-labelledby="modal-prize-title" hidden>
+    <div class="prize-modal-card">
+      <button id="btn-close-modal" class="modal-close" type="button" aria-label="Cerrar">×</button>
+
+      <div id="modal-giftcard" class="giftcard-visual">
+        <div class="giftcard-sparkle">✨🎄✨</div>
+        <div class="giftcard-brand">amazon</div>
+        <div class="giftcard-amount">$150 USD</div>
+        <div class="giftcard-label">Gift Card • Dash 2026</div>
+      </div>
+
+      <div id="modal-tree-celebration" class="tree-celebration" hidden>
+        🎄✨
+      </div>
+
+      <h2 id="modal-prize-title"></h2>
+      <p id="modal-prize-message"></p>
+      <button id="btn-modal-ok" class="btn-amber" type="button">¡Felices fiestas!</button>
+    </div>
+  </div>
+
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

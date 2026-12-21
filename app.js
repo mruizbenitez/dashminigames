@@ -143,15 +143,26 @@
     $("#desc-wordle").textContent = CFG.wordle.description;
     $("#desc-connections").textContent = CFG.connections.description;
     $("#desc-strands").textContent = CFG.strands.description;
-    $("#vault-hint").textContent = `Pista: ${CFG.prize.hint}`;
 
-    // Botón lamparita (pista)
+    // Botón lamparita (pista aleatoria)
     const hintBtn = $("#btn-hint-toggle");
     const hintEl = $("#vault-hint");
     hintBtn.addEventListener("click", () => {
       const isHidden = hintEl.hidden;
+      if (isHidden && Array.isArray(CFG.prize.hints) && CFG.prize.hints.length > 0) {
+        const pick = CFG.prize.hints[Math.floor(Math.random() * CFG.prize.hints.length)];
+        hintEl.textContent = `Pista: ${pick}`;
+      }
       hintEl.hidden = !isHidden;
       hintBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+
+    // Cerrar modal de premio
+    const closeModal = () => ($("#prize-modal").hidden = true);
+    $("#btn-close-modal").addEventListener("click", closeModal);
+    $("#btn-modal-ok").addEventListener("click", closeModal);
+    $("#prize-modal").addEventListener("click", (e) => {
+      if (e.target.id === "prize-modal") closeModal();
     });
 
     $$("[data-open-game]").forEach((btn) => {
@@ -159,19 +170,6 @@
     });
     $("#btn-back-hub").addEventListener("click", () => showView("hub"));
     $("#btn-home-logo").addEventListener("click", () => showView("hub"));
-
-    $("#btn-copy-digit").addEventListener("click", () => {
-      const player = getPlayerById(state.playerId);
-      const digitText = player ? player.digit : "?";
-      const who = player ? `${player.name}: ` : "";
-      const text = `🎉 ¡Completé los 3 juegos de Dash 2026! ${who}Mi número secreto es ${digitText}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => {
-          $("#btn-copy-digit").textContent = "¡Copiado! ✓";
-          setTimeout(() => ($("#btn-copy-digit").textContent = "Copiar mi resultado"), 2000);
-        });
-      }
-    });
 
     // Bóveda del premio
     $("#vault-form").addEventListener("submit", (e) => {
@@ -199,10 +197,13 @@
 
   function renderPrize() {
     if (!state.prizeUnlocked) return;
-    $("#prize-title").textContent = CFG.prize.title;
-    $("#prize-message").textContent = CFG.prize.message;
-    $("#prize-coupon").textContent = CFG.prize.couponCode;
-    $("#prize-reveal").hidden = false;
+    const isLean = state.playerId === "leandro";
+
+    $("#modal-giftcard").hidden = isLean;
+    $("#modal-tree-celebration").hidden = !isLean;
+    $("#modal-prize-title").textContent = isLean ? CFG.prize.leandroTitle : CFG.prize.title;
+    $("#modal-prize-message").textContent = isLean ? CFG.prize.leandroMessage : CFG.prize.message;
+    $("#prize-modal").hidden = false;
   }
 
   function renderHub() {
@@ -226,7 +227,6 @@
     const box = $("#digit-box");
     const title = $("#digit-title");
     const desc = $("#digit-desc");
-    const copyBtn = $("#btn-copy-digit");
 
     if (solvedCount === 3) {
       banner.classList.remove("locked");
@@ -234,13 +234,11 @@
       if (player) {
         box.textContent = player.digit;
         title.textContent = `¡Felicitaciones, ${player.name}! Tu número es el ${player.digit}`;
-        desc.textContent = "Compartilo con el equipo y ordenen todos los números según quién se sumó primero.";
-        copyBtn.hidden = false;
+        desc.textContent = "Compartilo con el equipo y juntos descubran el código secreto.";
       } else {
         box.textContent = "★";
         title.textContent = "¡Completaste los 3 juegos!";
         desc.textContent = "Elegí tu nombre arriba para ver tu número secreto.";
-        copyBtn.hidden = true;
       }
     } else {
       banner.classList.add("locked");
@@ -248,7 +246,6 @@
       box.textContent = "?";
       title.textContent = "Tu número secreto está bloqueado";
       desc.textContent = `Te faltan ${3 - solvedCount} juego${3 - solvedCount === 1 ? "" : "s"} para revelarlo.`;
-      copyBtn.hidden = true;
     }
   }
 

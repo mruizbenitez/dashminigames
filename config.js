@@ -29,10 +29,17 @@ window.DASH_CONFIG = {
 
   // Premio final cuando ingresan todos los dígitos en orden
   prize: {
-    hint: "No gana el que habla más fuerte ni el que llega primero a la daily… mirá el calendario. Quien encendió primero su energía en este equipo abre la fila, y el último en sumarse la cierra.",
-    title: "🎉 ¡Código correcto! ¡Felices fiestas, equipo!",
-    message: "¡Desbloquearon el premio! Brindemos por todo lo que logramos este año juntos. Revisen el grupo para coordinar la sorpresa.",
-    couponCode: "DASH-2026-WIN"
+    hints: [
+      "El que llega primero, se sienta primero.",
+      "Las raíces primero, las hojas nuevas al final.",
+      "¿FIFO en Dash?",
+      "Del primer commit al último."
+    ],
+    title: "🎁 ¡Ganaron una Gift Card de Amazon de $150 USD!",
+    message: "¡Gracias por tu trabajo este año! Fue un gran año para Dash. Les deseamos lo mejor para estas fiestas y el año que viene. ¡Vamos por más! Sigamos consolidando esta buena dinámica de equipo.",
+    couponCode: "AMAZON $150 USD",
+    leandroTitle: "🎄 ¡Felices fiestas, Lean!",
+    leandroMessage: "¡Gracias por sumarte al equipo, Lean! Espero que disfrutes tus próximas vacaciones y tu aguinaldo también. ¡Felices fiestas y feliz año, por un 2027 lleno de éxitos!"
   },
 
   // 1. WORDLE (5 letras, en mayúsculas, sin tildes)
