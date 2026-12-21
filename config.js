@@ -131,14 +131,14 @@ window.DASH_CONFIG = {
     hintText: "Deslizá por letras adyacentes (8 direcciones). Al soltar se valida automáticamente.",
     spangram: "VIERNESDEFILTROS",
     grid: [
-      ["P", "V", "E", "B", "G", "O"],
-      ["E", "I", "R", "S", "I", "T"],
-      ["R", "E", "N", "T", "E", "R"],
-      ["E", "D", "S", "N", "O", "O"],
-      ["Z", "E", "I", "O", "E", "B"],
-      ["O", "F", "L", "C", "J", "O"],
-      ["S", "T", "R", "P", "L", "C"],
-      ["O", "S", "O", "E", "U", "A"]
+      ["P", "V", "E", "E", "T", "O"],
+      ["E", "I", "R", "L", "G", "B"],
+      ["R", "E", "N", "U", "E", "I"],
+      ["E", "D", "S", "C", "A", "P"],
+      ["Z", "E", "I", "N", "E", "J"],
+      ["O", "F", "L", "C", "O", "O"],
+      ["S", "T", "R", "O", "M", "I"],
+      ["O", "S", "O", "Z", "B", "E"]
     ],
     // Caminos verificados [fila, columna] para validación y pistas
     solutions: [
@@ -148,24 +148,24 @@ window.DASH_CONFIG = {
         path: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]]
       },
       {
-        word: "BIGOTES",
+        word: "BIGOTE",
         isSpangram: false,
-        path: [[0,3],[1,4],[0,4],[0,5],[1,5],[2,4],[1,3]]
+        path: [[1,5],[2,5],[1,4],[0,5],[0,4],[0,3]]
       },
       {
-        word: "ROBOT",
+        word: "ZOMBIE",
         isSpangram: false,
-        path: [[2,5],[3,5],[4,5],[3,4],[2,3]]
+        path: [[7,3],[6,3],[6,4],[7,4],[6,5],[7,5]]
       },
       {
         word: "CONEJO",
         isSpangram: false,
-        path: [[5,3],[4,3],[3,3],[4,4],[5,4],[5,5]]
+        path: [[5,3],[5,4],[4,3],[4,4],[4,5],[5,5]]
       },
       {
         word: "PELUCA",
         isSpangram: false,
-        path: [[6,3],[7,3],[6,4],[7,4],[6,5],[7,5]]
+        path: [[3,5],[2,4],[1,3],[2,3],[3,3],[3,4]]
       },
       {
         word: "VIERNESDEFILTROS",
