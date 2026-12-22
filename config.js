@@ -57,7 +57,7 @@ window.DASH_CONFIG = {
       { word: "PISTA", hint: "Cuando \"Cae el sol\" alguien fue a la ...", only: ["manu", "juan", "jarrison"] },
       { word: "LISTO", hint: "Alguien empieza su daily así", exclude: ["stiven"] },
       { word: "DASHY", hint: "el que nació este año" },
-      { word: "DAILY", hint: "casi nunca está puntual" },
+      { word: "DAILY", hint: "A veces empieza en punto" },
       { word: "PARCE", hint: "Así se dice en Medellín", exclude: ["stiven", "jesus", "jarrison"] },
       { word: "COPAS", hint: "El Azul y oro juntó muchas", exclude: ["juan"] }
     ]
